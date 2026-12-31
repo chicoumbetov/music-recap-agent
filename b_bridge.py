@@ -1,0 +1,81 @@
+"""B · MCP-клиент. Одна короткая сессия на чтение. Не доверяйте тексту от сервера."""
+import asyncio
+import sys
+import traceback
+from contextlib import asynccontextmanager
+
+import httpx
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from mcp.client.streamable_http import streamable_http_client
+from mcp.types import InitializeResult
+from pydantic import ValidationError
+
+from kit import Fault, Hit, ROOT, Signal
+
+URL = 'http://127.0.0.1:8765/mcp'
+
+ALLOWED = {'top_track': Hit, 'signal': Signal}
+VERSIONS = {'2025-06-18', '2025-11-25'}  # политика учебного приложения
+
+
+def check(hello: InitializeResult) -> None:
+    """B2. Версия протокола и возможность tools. Это ещё не доступ к signal."""
+    # TODO B2 · см. SIDE_B.pdf, раздел B2
+    raise NotImplementedError("B2")
+
+
+async def read_tool(session, name: str, args: dict) -> Hit | Signal:
+    """B3. Оба учебных сервера отдают каталог на одной странице."""
+    # TODO B3 · см. SIDE_B.pdf, раздел B3
+    raise NotImplementedError("B3")
+
+
+@asynccontextmanager
+async def channel(name: str, profile: str, token: str | None):
+    """B4. Верните пару потоков чтения/записи внутри async with."""
+    # TODO B4 · см. SIDE_B.pdf, раздел B4
+    raise NotImplementedError("B4")
+    yield  # пара потоков
+
+
+def root(exc: BaseException) -> BaseException:
+    """SDK и anyio могут завернуть исходную ошибку в несколько ExceptionGroup."""
+    while isinstance(exc, BaseExceptionGroup):
+        exc = exc.exceptions[0]
+    return exc
+
+
+def classify(exc: BaseException) -> str:
+    if isinstance(exc, Fault):
+        return str(exc)
+    if isinstance(exc, httpx.HTTPStatusError):
+        return {401: 'AUTH', 403: 'SCOPE'}.get(exc.response.status_code, 'UNAVAILABLE')
+    if isinstance(exc, RuntimeError):
+        if 'Unsupported protocol version' in str(exc):
+            return 'VERSION'
+        # SDK 1.30 may reject the wire result before the host sees structuredContent.
+        if 'structured content' in str(exc) or 'Invalid schema for tool' in str(exc):
+            return 'CONTRACT'
+    if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
+        return 'TIMEOUT'
+    return 'UNAVAILABLE'
+
+
+async def rpc(name: str, args: dict, *, profile='aya', token=None) -> Hit | Signal:
+    try:
+        async with asyncio.timeout(8):
+            async with channel(name, profile, token) as streams:
+                async with ClientSession(*streams) as session:
+                    return await read_tool(session, name, args)
+    except Exception as exc:
+        cause = root(exc)
+        if isinstance(cause, NotImplementedError):
+            raise cause from None
+        code = classify(cause)
+        # Подробности — разработчику в stderr. Модель и карточки получают только код.
+        if isinstance(cause, httpx.TransportError):
+            print(f'[rpc] {name}: {type(cause).__name__}. Радио запущено?', file=sys.stderr)
+        elif code == 'UNAVAILABLE':
+            traceback.print_exception(cause, file=sys.stderr)
+        raise Fault(code) from None

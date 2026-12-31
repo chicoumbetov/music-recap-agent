@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIDE B — Год на повторе</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111016;color:#f9f4e9;display:grid;place-items:center;min-height:100svh;font:16px/1.35 system-ui,sans-serif}main{width:min(940px,100%);padding:18px}header,footer,.meta,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header,footer{padding:12px 0}header,.meta,small,summary{font:bold 12px/1.4 ui-monospace,monospace;letter-spacing:.09em}nav i{height:4px;flex:1;background:#4b4852}nav .lit{background:white}article{position:relative;isolation:isolate;color:#14121c;overflow:hidden;background:var(--bg);margin-top:12px;border-radius:18px;padding:clamp(22px,5vw,50px);min-height:490px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}article:before{content:'';position:absolute;z-index:-1;width:68%;aspect-ratio:1;right:-23%;top:50%;background:radial-gradient(circle,#16131b 0 1.5%,var(--bg) 1.6% 20%,transparent 20.1%),repeating-radial-gradient(circle,var(--ink) 0 4px,transparent 5px 12px);border-radius:50%;transform:translateY(-50%) rotate(-32deg) scaleX(.8)}.meta span{background:#14121c;color:var(--bg);padding:5px 10px;border-radius:6px}.copy{max-width:68%}h1{margin:12px 0;font-size:clamp(42px,7vw,88px);line-height:.96;letter-spacing:-.065em;overflow-wrap:anywhere}h2{margin:0;letter-spacing:-.035em;font-size:clamp(21px,3vw,35px);line-height:1.08}p{margin:12px 0 0;max-width:38ch;font-size:clamp(16px,2vw,21px);font-weight:520}button{font:bold 15px system-ui;border:0;border-radius:999px;padding:12px 19px;cursor:pointer;background:white;color:#15141c}button:hover{background:#dcff60}button:disabled{opacity:.3;cursor:default}article button{background:#14121c;color:white}article button:hover{color:black;background:white}.row{justify-content:start;flex-wrap:wrap}.row:empty{display:none}summary{cursor:pointer;color:#d6d1dd}pre{font-size:14px;line-height:1.6;white-space:pre-wrap}footer small{color:#b9b6bf}b{color:#dcff60}
+@media(max-width:630px){main{padding:12px}.copy{max-width:94%}article{min-height:min(600px,73svh);justify-content:start;gap:34px}article:before{width:min(92%,340px);top:auto;bottom:-160px;right:-8%;transform:rotate(-32deg) scaleX(.8)}footer button{white-space:nowrap;padding:11px 14px}footer small{letter-spacing:0;text-align:center}article .row{margin-top:auto}.row button{font-size:14px;padding:12px 14px}p{background:var(--bg);border-radius:4px}header,.meta,small{font-size:10px}h1{font-size:clamp(39px,11vw,62px)}}
+</style>
+<main><header><span><b>◉</b> SIDE B &nbsp; / &nbsp; 2026</span><span>ALMATY &nbsp; · &nbsp; 23:59</span></header>
+<nav aria-label="Прогресс"></nav><article aria-live="polite"><div class="meta"><span id="tag"></span><span id="count"></span></div><div class="copy"><h2></h2><h1></h1><p></p></div><div class="row"></div></article>
+<footer><button id="prev" aria-label="Назад">←</button><small>nFactorial / AI Engineering</small><button id="next">Дальше →</button></footer>
+<details><summary>ОТКУДА ЦИФРЫ?</summary><pre></pre></details></main>
+<script>
+const data=/*STORY*/null;
+const $=s=>document.querySelector(s);
+if (!data) { $('h1').textContent='Это шаблон'; $('p').textContent='Открой пример или выполни uv run python demo.py.'; }
+else {
+const {a,b,echo:e}=data,changed=a.track!==b.track;
+const day=a.peak_day.split('-').reverse().join('.');
+const even=a.days>1&&a.peak_plays*a.days===a.plays; // пика нет: все дни одинаковые, дата — первая из них
+const fact=even?`«${a.title}» звучал поровну в каждый из дней: ${a.days}. Вычеркнули первый, ${day}.`:`Пик «${a.title}» — ${day}: ${a.peak_plays} из ${a.plays} включений. Всего дней: ${a.days}.`;
+let index=0,bet=null;
+const reason={SKIPPED:'Дуэт выключен. Твоя история остаётся у тебя.',NO_MATCH:'Сигнал получен. Для дуэта нужны 30 общих секунд подряд. В этот раз такого совпадения не было.',AUTH:'Радио не узнало пропуск.',SCOPE:'У пропуска нет права на дуэт.',TOOL_ERROR:'Радио не смогло вернуть сигнал.',UNAVAILABLE:'Радио не отвечает. Твои личные итоги уже готовы.'};
+const pages=()=>[
+['#ff7952','#5523be','ХИТ ГОДА','Чаще всего у тебя звучал трек',a.title,`Включений: ${a.plays}. Угадаешь, за сколько разных дней?`],
+['#ddfc58','#38715c','СТАВКА',`Включений: ${a.plays}. А теперь —`,'Минус один день','Вычеркнем из истории пиковый день этого трека. Кто займёт первое место?'],
+['#c7acff','#6435e0','ПЕРЕСЧЁТ БЕЗ ОДНОГО ДНЯ',(bet===null?'':bet===changed?'В точку! ':'Сюрприз! ')+(changed?'Новый лидер —':'Всё ещё №1 —'),b.title,`${fact} Без этой даты у №1 включений: ${b.plays}. `+(changed?'Одна дата — и у года другой саундтрек.':'Этот день не решал исход.')],
+['#82dbff','#2052d9','ДУЭТ',e.shared_seconds?'В последнюю минуту года…':'На другой частоте',e.shared_seconds?`${e.shared_seconds} сек.`:'Тишина',e.shared_seconds?`Ты и ещё один слушатель одновременно слушали «${e.title}». Имена так и останутся за кадром.`:reason[e.code]||'Нет подтверждённого сигнала. Твои личные итоги уже готовы.']
+];
+function draw(){const list=pages(),[bg,ink,tag,h,t,p]=list[index];const el=$('article');el.style.setProperty('--bg',bg);el.style.setProperty('--ink',ink);
+$('#tag').textContent=tag; $('#count').textContent=`0${index+1} / 0${list.length}`;$('h2').textContent=h;$('h1').textContent=t;$('p').textContent=p;
+$('nav').replaceChildren(...list.map((_,i)=>{const n=document.createElement('i');if(i<=index)n.className='lit';return n}));
+$('.row').replaceChildren();if(index===1){['Тот же трек','Другой трек'].forEach((s,i)=>{const n=document.createElement('button');n.textContent=s;n.onclick=()=>{bet=!!i;index++;draw()};$('.row').append(n)})}
+$('#prev').disabled=index===0;$('#next').disabled=index===1;$('#next').textContent=index===3?'Сначала ↺':index===1?'Твоя ставка ↑':'Дальше →';
+const evidence=[`chart · 2026 · включений: ${a.plays}`];
+if(index>=2) evidence.push(`Разных дней: ${a.days} · пик: ${day} · включений: ${a.peak_plays}`);
+if(index>=2) evidence.push(`chart · без ${day} · включений: ${b.plays} · дней: ${b.days}`);
+if(index>=3) evidence.push(`echo · ${e.code||e.shared_seconds+' с'}`,'',...data.trace);
+$('pre').textContent=evidence.join('\n');}
+$('#prev').onclick=()=>{index--;draw()};$('#next').onclick=()=>{index=(index+1)%4;if(!index){bet=null;$('details').open=false}draw()};document.onkeydown=ev=>{if(ev.key==='ArrowRight')$('#next').click();if(ev.key==='ArrowLeft')$('#prev').click()};draw();}
+</script></html>
