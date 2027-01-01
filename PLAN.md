@@ -47,9 +47,9 @@
 
 ### 5. Хост-агент: C2 → C3 → C4 (`c_agent.py`)
 
-- [ ] C2: гейт — `pytest tests/test_c.py -k public_tools -q`.
-- [ ] C3: гейт — `pytest tests/test_c.py -k "no_io or consent_does_not_bypass_validation or scope_not_retried" -q`.
-- [ ] C4: гейт — `pytest tests/test_c.py -k "replay or loop_budget or duplicate_id" -q` (требует шагов 1, 2, 4).
+- [x] C2: гейт — `pytest tests/test_c.py -k public_tools -q`.
+- [x] C3: гейт — `pytest tests/test_c.py -k "no_io or consent_does_not_bypass_validation or scope_not_retried" -q`.
+- [x] C4: гейт — `pytest tests/test_c.py -k "replay or loop_budget or duplicate_id" -q` (требует шагов 1, 2, 4).
 
 ### 6. Сквозная приёмка и выпуск
 
