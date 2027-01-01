@@ -23,10 +23,10 @@
 
 ### 1. Домен: A1 → A2 → A3 (`a_music.py`)
 
-- [ ] A1: гейт — `pytest tests/test_a.py -k "invalid or optional_day or schema" -q`.
-- [ ] A2: гейт — `pytest tests/test_a.py -k boundary -q`.
-- [ ] A3: гейт — `pytest tests/test_a.py -k "not boundary" -q` (включая `aya`, ничьи, исключение дня, `NO_DATA`).
-- [ ] Регресс: `pytest tests/test_ready.py tests/test_a.py -q`.
+- [x] A1: гейт — `pytest tests/test_a.py -k "invalid or optional_day or schema" -q`.
+- [x] A2: гейт — `pytest tests/test_a.py -k boundary -q`.
+- [x] A3: гейт — `pytest tests/test_a.py -k "not boundary" -q` (включая `aya`, ничьи, исключение дня, `NO_DATA`).
+- [x] Регресс: `pytest tests/test_ready.py tests/test_a.py -q`.
 
 ### 2. Сопоставление: C1 (`a_music.py`)
 
