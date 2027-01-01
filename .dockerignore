@@ -1,0 +1,10 @@
+.git
+.venv
+.env
+.env.*
+__pycache__
+*.pyc
+.DS_Store
+SIDE_B.pdf
+HINTS.md
+tests
