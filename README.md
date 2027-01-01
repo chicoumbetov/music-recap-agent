@@ -3,8 +3,8 @@ title: "SIDE B · Год на повторе"
 emoji: 🎧
 colorFrom: green
 colorTo: purple
-sdk: docker
-app_port: 7860
+sdk: static
+app_file: index.html
 pinned: false
 ---
 
@@ -12,7 +12,7 @@ pinned: false
 
 Музыкальные итоги года с ИИ-агентом: tool calling и MCP.
 
-Онлайн-демо на Tape (без ключей и облачной модели): [Space `chicoumbetov/music-recap-agent`](https://huggingface.co/spaces/chicoumbetov/music-recap-agent). Там можно выбрать Аю или Тима, включить или выключить дуэт, проверить `OK`, `NO_MATCH`, `SCOPE`, `AUTH`, `SKIPPED` и `TOOL_ERROR` и открыть готовые истории.
+Бесплатная онлайн-витрина (HF Static Space): [Space `chicoumbetov/music-recap-agent`](https://huggingface.co/spaces/chicoumbetov/music-recap-agent). Там открыты готовые истории Аи и Тима и все сценарии отказов. Живой запуск агента на Tape с формами и настоящими MCP-вызовами — бесплатный Render Web Service из `render.yaml`.
 
 **Полное задание — в файле `SIDE_B.pdf`** рядом с этой папкой. Там описание проекта, установка, все 11 `TODO`, запуск и список того, что сдать. Начните с него.
 

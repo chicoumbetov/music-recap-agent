@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIDE B · Год на повторе</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111016;color:#f9f4e9;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,100%);margin:0 auto;padding:32px 18px 56px}
+h1{font:700 clamp(38px,7vw,72px)/.96 system-ui;letter-spacing:-.05em;margin:12px 0}
+h2{font-size:21px;margin:0 0 10px}
+p{margin:8px 0;color:#c9c3d4}
+.badge{display:inline-block;background:#dcff60;color:#14121c;border-radius:999px;padding:5px 10px;font:700 11px/1.3 ui-monospace,monospace;letter-spacing:.08em}
+.panel{background:#1b1922;border:1px solid #35313f;border-radius:18px;padding:20px;margin:16px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.card{display:block;text-decoration:none;color:inherit;background:#26232f;border:1px solid #393442;border-radius:14px;padding:15px;transition:.15s ease}
+.card:hover{border-color:#dcff60;transform:translateY(-2px)}
+.card b{display:block;font-size:18px;margin-bottom:5px}
+.card small{display:block;color:#c7acff;font:11px/1.4 ui-monospace,monospace;letter-spacing:.05em;margin-bottom:7px}
+.card span{color:#cfc9d9;font-size:14px}
+code{font-family:ui-monospace,monospace;color:#c7acff}
+ol{margin:12px 0 0;padding-left:22px;color:#cfc9d9}
+li{margin:7px 0}
+.links a{color:#dcff60;margin-right:16px}
+.note{border-left:3px solid #dcff60;padding-left:12px;margin-top:14px;color:#cfc9d9}
+</style>
+<main>
+<span class="badge">SIDE B · БЕСПЛАТНАЯ СТАТИЧЕСКАЯ ВИТРИНА</span>
+<h1>Год на повторе</h1>
+<p>Музыкальные итоги 2026 для вымышленных слушателей Аи и Тима. Это страницы, которые собрал
+агент проекта: <code>Tape → c_agent → b_bridge → library.py / radio.py</code>. Здесь можно
+открыть готовые истории и посмотреть все сценарии отказов.</p>
+
+<div class="panel">
+<h2>Готовые истории</h2>
+<div class="cards">
+<a class="card" href="story-aya.html">
+<small>АЯ · ДУЭТ OK</small><b>Last Bus Home → Түнгі самал</b>
+<span>Хит года, ставка, пересчёт без пикового дня и дуэт на 44 секунды.</span>
+</a>
+<a class="card" href="story-tim.html">
+<small>ТИМ · NO_MATCH</small><b>Жасыл шам</b>
+<span>Лидер остаётся тем же после исключения дня; общих 30 секунд не нашлось.</span>
+</a>
+</div>
+</div>
+
+<div class="panel">
+<h2>Сценарии и отказы</h2>
+<p>Каждый файл — настоящий результат агентного цикла и MCP-транспорта, сохранённый отдельно.</p>
+<div class="cards">
+<a class="card" href="story-aya.html"><small>OK · demo-duo</small><b>Дуэт доступен</b><span>HTTP-запрос к радио с токеном прошёл, сигнал обработан.</span></a>
+<a class="card" href="story-tim.html"><small>NO_MATCH · demo-duo</small><b>Сигнал есть, совпадения нет</b><span>Радио ответило, но 30 общих секунд не набралось.</span></a>
+<a class="card" href="story-tim-scope.html"><small>SCOPE · demo-muted</small><b>Нет права на дуэт</b><span>Радио вернуло 403; личная история при этом готова.</span></a>
+<a class="card" href="story-aya-auth.html"><small>AUTH · без токена</small><b>Нет пропуска</b><span>Радио вернуло 401 до доступа к сигналу.</span></a>
+<a class="card" href="story-aya-skipped.html"><small>SKIPPED · без согласия</small><b>Дуэт выключен</b><span>Инструмент echo не предлагался модели, HTTP-запроса не было.</span></a>
+<a class="card" href="story-aya-tool_error.html"><small>TOOL_ERROR · demo-empty</small><b>Ошибка инструмента</b><span>Сервер вернул isError; сырой ответ не попал в историю.</span></a>
+<a class="card" href="story-aya-unavailable.html"><small>UNAVAILABLE · радио выключено</small><b>Эфир недоступен</b><span>Попытка соединения не удалась; личные итоги уже готовы.</span></a>
+</div>
+<div class="note">Почему так: приложение проверяет JSON и аргументы до любого I/O, не отдаёт модели
+профиль, токен и адрес сервера, а наружу возвращает только короткие коды.</div>
+</div>
+
+<div class="panel">
+<h2>Как устроен агент</h2>
+<ol>
+<li><code>model.py · Tape</code> выбирает следующий tool call по истории; модель не знает профиль и токен.</li>
+<li><code>c_agent.py</code> держит белый список инструментов и валидирует аргументы до вызова.</li>
+<li><code>b_bridge.py</code> проверяет handshake, версию протокола, capabilities и схемы инструментов.</li>
+<li><code>library.py</code> считается по журналу через stdio-MCP, <code>radio.py</code> отдаёт сигнал через Streamable HTTP.</li>
+<li><code>demo.py</code> проверяет доказательство пересчёта и собирает четыре карточки истории.</li>
+</ol>
+<p class="note">Онлайн-витрина на Hugging Face бесплатна, потому что это статический Space.
+Живой запуск агента с формами и настоящими MCP-вызовами разворачивается бесплатно на Render
+из ветки <code>deploy/hf-spaces</code> (см. <code>render.yaml</code>).</p>
+</div>
+
+<div class="panel links">
+<a href="REPORT.md">REPORT.md</a>
+<a href="https://github.com/chicoumbetov/music-recap-agent">Исходники на GitHub</a>
+<a href="https://huggingface.co/spaces/chicoumbetov/music-recap-agent">Этот Space</a>
+</div>
+</main>
+</html>

@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: music-recap-agent
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
