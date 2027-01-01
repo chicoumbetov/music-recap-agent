@@ -12,7 +12,7 @@ pinned: false
 
 Музыкальные итоги года с ИИ-агентом: tool calling и MCP.
 
-Бесплатная онлайн-витрина (HF Static Space): [Space `chicoumbetov/music-recap-agent`](https://huggingface.co/spaces/chicoumbetov/music-recap-agent). Там открыты готовые истории Аи и Тима и все сценарии отказов. Живой запуск агента на Tape с формами и настоящими MCP-вызовами — бесплатный Render Web Service из `render.yaml`.
+Бесплатная онлайн-витрина: [HF Static Space](https://huggingface.co/spaces/chicoumbetov/music-recap-agent). Запуск агента заново с формами и настоящими MCP-вызовами: [Render Free](https://music-recap-agent.onrender.com/) — работает на встроенном симуляторе `Tape`, без ключей и внешнего ИИ.
 
 **Полное задание — в файле `SIDE_B.pdf`** рядом с этой папкой. Там описание проекта, установка, все 11 `TODO`, запуск и список того, что сдать. Начните с него.
 
