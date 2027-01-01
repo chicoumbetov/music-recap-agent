@@ -21,14 +21,46 @@ VERSIONS = {'2025-06-18', '2025-11-25'}  # политика учебного п�
 
 def check(hello: InitializeResult) -> None:
     """B2. Версия протокола и возможность tools. Это ещё не доступ к signal."""
-    # TODO B2 · см. SIDE_B.pdf, раздел B2
-    raise NotImplementedError("B2")
+    if hello.protocolVersion not in VERSIONS:
+        raise Fault('VERSION')
+    capabilities = getattr(hello, 'capabilities', None)
+    if getattr(capabilities, 'tools', None) is None:
+        raise Fault('CAPABILITY')
 
 
 async def read_tool(session, name: str, args: dict) -> Hit | Signal:
     """B3. Оба учебных сервера отдают каталог на одной странице."""
-    # TODO B3 · см. SIDE_B.pdf, раздел B3
-    raise NotImplementedError("B3")
+    hello = await session.initialize()
+    check(hello)
+    catalog = await session.list_tools()
+    tools = getattr(catalog, 'tools', None)
+    if not isinstance(tools, list) or name not in ALLOWED:
+        raise Fault('TOOL')
+    tool = next((t for t in tools if getattr(t, 'name', None) == name), None)
+    if tool is None:
+        raise Fault('TOOL')
+
+    schema = getattr(tool, 'inputSchema', None)
+    if not isinstance(schema, dict) or schema.get('type') != 'object':
+        raise Fault('CONTRACT')
+    required = schema.get('required', [])
+    if not isinstance(required, list) or not all(isinstance(k, str) for k in required):
+        raise Fault('CONTRACT')
+    if not isinstance(args, dict) or not set(required).issubset(args):
+        raise Fault('CONTRACT')
+
+    output_schema = getattr(tool, 'outputSchema', None)
+    expected = ALLOWED[name].model_json_schema()
+    if not isinstance(output_schema, dict) or not output_schema or output_schema != expected:
+        raise Fault('CONTRACT')
+
+    result = await session.call_tool(name, arguments=args)
+    if getattr(result, 'isError', False):
+        raise Fault('TOOL_ERROR')
+    try:
+        return ALLOWED[name].model_validate(getattr(result, 'structuredContent', None))
+    except ValidationError:
+        raise Fault('CONTRACT') from None
 
 
 @asynccontextmanager

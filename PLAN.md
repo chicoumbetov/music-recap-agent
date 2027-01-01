@@ -34,9 +34,9 @@
 
 ### 3. MCP-контракты: B2 → B3 (`b_bridge.py`, без реального транспорта)
 
-- [ ] B2: гейт — `pytest tests/test_b.py -k supported -q` (остальные проверки B2 закрываются на шаге B3).
-- [ ] B3: гейт — `pytest tests/test_b.py -k "not stdio" -q` (включая `stop_before_call[VERSION/CAPABILITY]`).
-- [ ] Прогонять только на моках из `tests/test_b.py`; реальные процессы на этом шаге не нужны.
+- [x] B2: гейт — `pytest tests/test_b.py -k supported -q` (остальные проверки B2 закрываются на шаге B3).
+- [x] B3: гейт — `pytest tests/test_b.py -k "not stdio" -q` (включая `stop_before_call[VERSION/CAPABILITY]`).
+- [x] Прогонять только на моках из `tests/test_b.py`; реальные процессы на этом шаге не нужны.
 
 ### 4. Транспорт и локальный сервер: B1 + B4 (`library.py`, `b_bridge.py`)
 
