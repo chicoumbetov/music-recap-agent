@@ -24,6 +24,16 @@ PORT = int(os.getenv('PORT', '7860'))
 RADIO_PORT = 8765
 TOKENS = ('', 'demo-duo', 'demo-muted', 'demo-empty')
 STORIES = {'aya': 'story-aya.html', 'tim': 'story-tim.html'}
+SCENARIO_NOTES = {
+    'SCOPE': 'Нет права на дуэт',
+    'SKIPPED': 'Дуэт выключен',
+    'AUTH': 'Нет доступа к радио',
+    'TOOL_ERROR': 'Ошибка инструмента',
+    'UNAVAILABLE': 'Радио недоступно',
+}
+JUMP_TO_DUET = ('<script>document.getElementById("next").click();'
+                'document.querySelector(".row button").click();'
+                'document.getElementById("next").click();</script>')
 _LOCK = threading.Lock()
 
 
@@ -179,7 +189,8 @@ class Handler(BaseHTTPRequestHandler):
         parts = path.strip('/').split('/')
         if len(parts) == 2 and parts[0] == 'stories' and parts[1] in STORIES:
             try:
-                page = _with_topbar(_story(parts[1]), '/')
+                note = 'Ая' if parts[1] == 'aya' else 'Тим'
+                page = _with_topbar(_story(parts[1]), '/', note)
                 self._send(200, page)
             except FileNotFoundError:
                 self._not_found()
@@ -222,7 +233,14 @@ class Handler(BaseHTTPRequestHandler):
                 '← Новая история</a></p></body>',
             )
             return
-        self._send(200, _with_topbar(page, '/'))
+        echo_step = next((s for s in reversed(history) if s.call.name == 'echo'), None)
+        code = 'SKIPPED' if echo_step is None else (None if echo_step.result['ok'] else echo_step.result['code'])
+        if code in SCENARIO_NOTES:
+            page = _with_topbar(page, '/', f'{SCENARIO_NOTES[code]} · карточка 4')
+            page = page.replace('</html>', JUMP_TO_DUET + '</html>', 1)
+        else:
+            page = _with_topbar(page, '/', 'Ая' if profile == 'aya' else 'Тим')
+        self._send(200, page)
 
 
 def main() -> None:
