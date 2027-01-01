@@ -3,13 +3,12 @@ import argparse
 import asyncio
 import json
 import logging
-import os
 from pathlib import Path
 
 from a_music import ChartQuery
 from c_agent import Context, run
 from kit import Echo, Fault, Hit, ROOT
-from model import Live, Step, Tape
+from model import Live, Step, Tape, provider
 
 
 def pair(history: list[Step]) -> tuple[Hit, Hit]:
@@ -68,8 +67,11 @@ if __name__ == '__main__':
     parser.add_argument('--token', default='demo-duo', help='только учебные значения')
     parser.add_argument('--live', action='store_true', help='платный OpenAI вместо Tape')
     args = parser.parse_args()
-    if args.live and not os.getenv('OPENAI_API_KEY'):
-        parser.error('для --live нужна переменная окружения OPENAI_API_KEY')
+    if args.live:
+        try:
+            provider()
+        except Fault:
+            parser.error('для --live проверьте настройки LLM в .env (образец — .env.example)')
     try:
         asyncio.run(main(args))
     except Fault as exc:
