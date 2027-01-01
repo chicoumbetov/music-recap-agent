@@ -30,11 +30,13 @@ def check(hello: InitializeResult) -> None:
 
 async def read_tool(session, name: str, args: dict) -> Hit | Signal:
     """B3. Оба учебных сервера отдают каталог на одной странице."""
+    if name not in ALLOWED:
+        raise Fault('TOOL')
     hello = await session.initialize()
     check(hello)
     catalog = await session.list_tools()
     tools = getattr(catalog, 'tools', None)
-    if not isinstance(tools, list) or name not in ALLOWED:
+    if not isinstance(tools, list):
         raise Fault('TOOL')
     tool = next((t for t in tools if getattr(t, 'name', None) == name), None)
     if tool is None:
@@ -43,15 +45,13 @@ async def read_tool(session, name: str, args: dict) -> Hit | Signal:
     schema = getattr(tool, 'inputSchema', None)
     if not isinstance(schema, dict) or schema.get('type') != 'object':
         raise Fault('CONTRACT')
-    required = schema.get('required', [])
-    if not isinstance(required, list) or not all(isinstance(k, str) for k in required):
-        raise Fault('CONTRACT')
-    if not isinstance(args, dict) or not set(required).issubset(args):
+    required = schema.get('required')
+    if (not isinstance(required, list) or not all(isinstance(k, str) for k in required)
+            or not isinstance(args, dict) or set(required) != set(args)):
         raise Fault('CONTRACT')
 
     output_schema = getattr(tool, 'outputSchema', None)
-    expected = ALLOWED[name].model_json_schema()
-    if not isinstance(output_schema, dict) or not output_schema or output_schema != expected:
+    if not isinstance(output_schema, dict) or not output_schema:
         raise Fault('CONTRACT')
 
     result = await session.call_tool(name, arguments=args)
@@ -66,9 +66,21 @@ async def read_tool(session, name: str, args: dict) -> Hit | Signal:
 @asynccontextmanager
 async def channel(name: str, profile: str, token: str | None):
     """B4. Верните пару потоков чтения/записи внутри async with."""
-    # TODO B4 · см. SIDE_B.pdf, раздел B4
-    raise NotImplementedError("B4")
-    yield  # пара потоков
+    if name == 'top_track':
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=[str(ROOT / 'library.py'), profile],
+        )
+        async with stdio_client(params) as streams:
+            yield streams
+        return
+    if name == 'signal':
+        headers = {'Authorization': f'Bearer {token}'} if token else {}
+        async with httpx.AsyncClient(headers=headers, trust_env=False) as http_client:
+            async with streamable_http_client(URL, http_client=http_client) as streams:
+                yield streams[0], streams[1]
+        return
+    raise Fault('TOOL')
 
 
 def root(exc: BaseException) -> BaseException:
