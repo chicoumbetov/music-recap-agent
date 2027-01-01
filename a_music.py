@@ -69,5 +69,18 @@ def chart(rows: list[Play], query: ChartQuery) -> Hit:
 
 def match(rows: list[Play], year: int, signal: Signal) -> Echo:
     """Сопоставьте сигнал с личной историей здесь, а не на HTTP-сервере."""
-    # TODO C1 · см. SIDE_B.pdf, раздел C1
-    raise NotImplementedError("C1")
+    signal_start = signal.at
+    signal_end = signal_start + timedelta(seconds=signal.seconds)
+    best: Play | None = None
+    best_shared = 0
+    for play in clean(rows, year):
+        if play.track != signal.track:
+            continue
+        start = max(play.at, signal_start)
+        end = min(play.at + timedelta(seconds=play.seconds), signal_end)
+        shared = int((end - start).total_seconds())
+        if shared >= 30 and shared > best_shared:
+            best, best_shared = play, shared
+    if best is None:
+        raise Fault('NO_MATCH')
+    return Echo(title=best.title, shared_seconds=best_shared)

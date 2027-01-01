@@ -30,7 +30,7 @@
 
 ### 2. Сопоставление: C1 (`a_music.py`)
 
-- [ ] Реализовать после A2; гейт — `pytest tests/test_c.py -k "intersection or best_single_interval or match_uses_only_requested_year" -q`.
+- [x] Реализовать после A2; гейт — `pytest tests/test_c.py -k "intersection or best_single_interval or match_uses_only_requested_year" -q`.
 
 ### 3. MCP-контракты: B2 → B3 (`b_bridge.py`, без реального транспорта)
 
